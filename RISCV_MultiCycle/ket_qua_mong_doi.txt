@@ -1,0 +1,85 @@
+Lenh bat dau o chu ky   Thoi gian(ns)   PC     CPI  Hop ngu
+     0          0       0000   4    addi x0, x0, 5          # ghi vao x0 phai bi bo qua -> x0 = 0
+     4        400       0004   4    addi x1, x0, 0          # sum = 0
+     8        800       0008   4    addi x2, x0, 10         # n = 10
+    12       1200       000C   4    loop:   add  x1, x1, x2         # sum += n
+    16       1600       0010   4    addi x2, x2, -1         # n--
+    20       2000       0014   3    bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+    23       2300       000C   4    loop:   add  x1, x1, x2         # sum += n
+    27       2700       0010   4    addi x2, x2, -1         # n--
+    31       3100       0014   3    bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+    34       3400       000C   4    loop:   add  x1, x1, x2         # sum += n
+    38       3800       0010   4    addi x2, x2, -1         # n--
+    42       4200       0014   3    bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+    45       4500       000C   4    loop:   add  x1, x1, x2         # sum += n
+    49       4900       0010   4    addi x2, x2, -1         # n--
+    53       5300       0014   3    bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+    56       5600       000C   4    loop:   add  x1, x1, x2         # sum += n
+    60       6000       0010   4    addi x2, x2, -1         # n--
+    64       6400       0014   3    bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+    67       6700       000C   4    loop:   add  x1, x1, x2         # sum += n
+    71       7100       0010   4    addi x2, x2, -1         # n--
+    75       7500       0014   3    bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+    78       7800       000C   4    loop:   add  x1, x1, x2         # sum += n
+    82       8200       0010   4    addi x2, x2, -1         # n--
+    86       8600       0014   3    bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+    89       8900       000C   4    loop:   add  x1, x1, x2         # sum += n
+    93       9300       0010   4    addi x2, x2, -1         # n--
+    97       9700       0014   3    bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+   100      10000       000C   4    loop:   add  x1, x1, x2         # sum += n
+   104      10400       0010   4    addi x2, x2, -1         # n--
+   108      10800       0014   3    bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+   111      11100       000C   4    loop:   add  x1, x1, x2         # sum += n
+   115      11500       0010   4    addi x2, x2, -1         # n--
+   119      11900       0014   3    bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+   122      12200       0018   4    lui  x3, 0x2            # x3 = 0x2000 (vung du lieu)
+   126      12600       001C   4    sw   x1, 0(x3)          # Mem[0x2000] = 55
+   130      13000       0020   4    sw   x2, 4(x3)          # Mem[0x2004] = 0
+   134      13400       0024   5    lw   x4, 0(x3)          # x4 = 55
+   139      13900       0028   4    sub  x5, x4, x1         # x5 = 0
+   143      14300       002C   3    beq  x5, x0, ok1        # nhay toi (re nhanh toi)
+   146      14600       0034   3    ok1:    beq  x1, x0, fail       # khong nhay
+   149      14900       0038   4    addi x6, x0, -7         # x6 = -7
+   153      15300       003C   4    slt  x7, x6, x1         # -7 < 55  -> 1
+   157      15700       0040   4    slti x8, x1, -1         # 55 < -1  -> 0
+   161      16100       0044   4    slti x9, x6, -6         # -7 < -6  -> 1
+   165      16500       0048   4    and  x10, x1, x6        # 55 & -7
+   169      16900       004C   4    or   x11, x1, x6
+   173      17300       0050   4    xor  x12, x1, x6
+   177      17700       0054   4    andi x13, x1, 15        # 7
+   181      18100       0058   4    ori  x14, x0, -2048     # 0xFFFFF800 (ori cung mo rong dau)
+   185      18500       005C   4    addi x15, x0, -1024     # bit 30 cua lenh = 1, phai la cong chu khong phai tru
+   189      18900       0060   4    jal  x16, skip          # x16 = dia chi lenh ke tiep
+   193      19300       0068   4    skip:   lui  x17, 0xABCDE
+   197      19700       006C   4    addi x17, x17, 0x123    # x17 = 0xABCDE123
+   201      20100       0070   4    lui  x18, 0x8
+   205      20500       0074   4    addi x18, x18, -256     # x18 = 0x7F00 (vung IO)
+   209      20900       0078   5    lw   x19, 8(x18)        # x19 = SW
+   214      21400       007C   4    sw   x19, 4(x18)        # LEDR = SW
+   218      21800       0080   5    lw   x20, 4(x18)        # doc lai LEDR
+   223      22300       0084   5    lw   x21, 4(x3)         # x21 = Mem[0x2004] = 0
+   228      22800       0088   4    sw   x1, 0(x18)         # HEX = 55 -> hien 00000037
+   232      23200       008C   5    lw   x22, 0(x18)        # doc lai HEX = 55
+   237      23700       0090   4    end:    jal  x0, end            # dung tai day
+
+Tong: 61 lenh, 237 chu ky, CPI trung binh = 3.89
+Thanh ghi cuoi cung:
+  x1  = 0x00000037  (55)
+  x3  = 0x00002000  (8192)
+  x4  = 0x00000037  (55)
+  x6  = 0xFFFFFFF9  (-7)
+  x7  = 0x00000001  (1)
+  x9  = 0x00000001  (1)
+  x10 = 0x00000031  (49)
+  x11 = 0xFFFFFFFF  (-1)
+  x12 = 0xFFFFFFCE  (-50)
+  x13 = 0x00000007  (7)
+  x14 = 0xFFFFF800  (-2048)
+  x15 = 0xFFFFFC00  (-1024)
+  x16 = 0x00000064  (100)
+  x17 = 0xABCDE123  (-1412570845)
+  x18 = 0x00007F00  (32512)
+  x19 = 0x0002A5A5  (173477)
+  x20 = 0x0002A5A5  (173477)
+  x22 = 0x00000037  (55)
+  HEX = 0x00000037, LEDR = 0x2A5A5

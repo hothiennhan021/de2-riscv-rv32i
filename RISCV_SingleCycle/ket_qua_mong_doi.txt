@@ -1,0 +1,103 @@
+Chu ky  Thoi gian(ns)  PC     Lenh
+    0         0-100  0000   addi x0, x0, 5          # ghi vao x0 phai bi bo qua -> x0 = 0
+    1       100-200  0004   addi x1, x0, 0          # sum = 0
+    2       200-300  0008   addi x2, x0, 10         # n = 10
+    3       300-400  000C   loop:   add  x1, x1, x2         # sum += n
+    4       400-500  0010   addi x2, x2, -1         # n--
+    5       500-600  0014   bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+    6       600-700  000C   loop:   add  x1, x1, x2         # sum += n
+    7       700-800  0010   addi x2, x2, -1         # n--
+    8       800-900  0014   bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+    9       900-1000  000C   loop:   add  x1, x1, x2         # sum += n
+   10      1000-1100  0010   addi x2, x2, -1         # n--
+   11      1100-1200  0014   bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+   12      1200-1300  000C   loop:   add  x1, x1, x2         # sum += n
+   13      1300-1400  0010   addi x2, x2, -1         # n--
+   14      1400-1500  0014   bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+   15      1500-1600  000C   loop:   add  x1, x1, x2         # sum += n
+   16      1600-1700  0010   addi x2, x2, -1         # n--
+   17      1700-1800  0014   bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+   18      1800-1900  000C   loop:   add  x1, x1, x2         # sum += n
+   19      1900-2000  0010   addi x2, x2, -1         # n--
+   20      2000-2100  0014   bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+   21      2100-2200  000C   loop:   add  x1, x1, x2         # sum += n
+   22      2200-2300  0010   addi x2, x2, -1         # n--
+   23      2300-2400  0014   bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+   24      2400-2500  000C   loop:   add  x1, x1, x2         # sum += n
+   25      2500-2600  0010   addi x2, x2, -1         # n--
+   26      2600-2700  0014   bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+   27      2700-2800  000C   loop:   add  x1, x1, x2         # sum += n
+   28      2800-2900  0010   addi x2, x2, -1         # n--
+   29      2900-3000  0014   bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+   30      3000-3100  000C   loop:   add  x1, x1, x2         # sum += n
+   31      3100-3200  0010   addi x2, x2, -1         # n--
+   32      3200-3300  0014   bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+   33      3300-3400  0018   lui  x3, 0x2            # x3 = 0x2000 (vung du lieu)
+   34      3400-3500  001C   sw   x1, 0(x3)          # Mem[0x2000] = 55
+   35      3500-3600  0020   sw   x2, 4(x3)          # Mem[0x2004] = 0
+   36      3600-3700  0024   lw   x4, 0(x3)          # x4 = 55
+   37      3700-3800  0028   sub  x5, x4, x1         # x5 = 0
+   38      3800-3900  002C   beq  x5, x0, ok1        # nhay toi (re nhanh toi)
+   39      3900-4000  0034   ok1:    beq  x1, x0, fail       # khong nhay
+   40      4000-4100  0038   addi x6, x0, -7         # x6 = -7
+   41      4100-4200  003C   slt  x7, x6, x1         # -7 < 55  -> 1
+   42      4200-4300  0040   slti x8, x1, -1         # 55 < -1  -> 0
+   43      4300-4400  0044   slti x9, x6, -6         # -7 < -6  -> 1
+   44      4400-4500  0048   and  x10, x1, x6        # 55 & -7
+   45      4500-4600  004C   or   x11, x1, x6
+   46      4600-4700  0050   xor  x12, x1, x6
+   47      4700-4800  0054   andi x13, x1, 15        # 7
+   48      4800-4900  0058   ori  x14, x0, -2048     # 0xFFFFF800 (ori cung mo rong dau)
+   49      4900-5000  005C   addi x15, x0, -1024     # bit 30 cua lenh = 1, phai la cong chu khong phai tru
+   50      5000-5100  0060   jal  x16, skip          # x16 = dia chi lenh ke tiep
+   51      5100-5200  0068   skip:   lui  x17, 0xABCDE
+   52      5200-5300  006C   addi x17, x17, 0x123    # x17 = 0xABCDE123
+   53      5300-5400  0070   lui  x18, 0x8
+   54      5400-5500  0074   addi x18, x18, -256     # x18 = 0x7F00 (vung IO)
+   55      5500-5600  0078   lw   x19, 8(x18)        # x19 = SW
+   56      5600-5700  007C   sw   x19, 4(x18)        # LEDR = SW
+   57      5700-5800  0080   lw   x20, 4(x18)        # doc lai LEDR
+   58      5800-5900  0084   lw   x21, 4(x3)         # x21 = Mem[0x2004] = 0
+   59      5900-6000  0088   sw   x1, 0(x18)         # HEX = 55 -> hien 00000037
+   60      6000-6100  008C   lw   x22, 0(x18)        # doc lai HEX = 55
+   61      6100-6200  0090   end:    jal  x0, end            # dung tai day
+   62      6200-6300  0090   end:    jal  x0, end            # dung tai day
+   63      6300-6400  0090   end:    jal  x0, end            # dung tai day
+   64      6400-6500  0090   end:    jal  x0, end            # dung tai day
+   65      6500-6600  0090   end:    jal  x0, end            # dung tai day
+   66      6600-6700  0090   end:    jal  x0, end            # dung tai day
+   67      6700-6800  0090   end:    jal  x0, end            # dung tai day
+   68      6800-6900  0090   end:    jal  x0, end            # dung tai day
+   69      6900-7000  0090   end:    jal  x0, end            # dung tai day
+   70      7000-7100  0090   end:    jal  x0, end            # dung tai day
+   71      7100-7200  0090   end:    jal  x0, end            # dung tai day
+   72      7200-7300  0090   end:    jal  x0, end            # dung tai day
+   73      7300-7400  0090   end:    jal  x0, end            # dung tai day
+   74      7400-7500  0090   end:    jal  x0, end            # dung tai day
+   75      7500-7600  0090   end:    jal  x0, end            # dung tai day
+   76      7600-7700  0090   end:    jal  x0, end            # dung tai day
+   77      7700-7800  0090   end:    jal  x0, end            # dung tai day
+   78      7800-7900  0090   end:    jal  x0, end            # dung tai day
+   79      7900-8000  0090   end:    jal  x0, end            # dung tai day
+
+Thanh ghi cuoi cung (so voi RARS):
+  x0  = 0x00000000  (0)
+  x1  = 0x00000037  (55)
+  x3  = 0x00002000  (8192)
+  x4  = 0x00000037  (55)
+  x6  = 0xFFFFFFF9  (-7)
+  x7  = 0x00000001  (1)
+  x9  = 0x00000001  (1)
+  x10 = 0x00000031  (49)
+  x11 = 0xFFFFFFFF  (-1)
+  x12 = 0xFFFFFFCE  (-50)
+  x13 = 0x00000007  (7)
+  x14 = 0xFFFFF800  (-2048)
+  x15 = 0xFFFFFC00  (-1024)
+  x16 = 0x00000064  (100)
+  x17 = 0xABCDE123  (-1412570845)
+  x18 = 0x00007F00  (32512)
+  x19 = 0x0002A5A5  (173477)
+  x20 = 0x0002A5A5  (173477)
+  x22 = 0x00000037  (55)
+  HEX (0x7F00) = 0x00000037,  LEDR = 0x2A5A5,  Mem[0x2000] = 55

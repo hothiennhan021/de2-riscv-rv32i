@@ -1,0 +1,40 @@
+Dia chi  Ma lenh    Hop ngu
+0000  00500013   addi x0, x0, 5          # ghi vao x0 phai bi bo qua -> x0 = 0
+0004  00000093   addi x1, x0, 0          # sum = 0
+0008  00A00113   addi x2, x0, 10         # n = 10
+000C  002080B3   loop:   add  x1, x1, x2         # sum += n
+0010  FFF10113   addi x2, x2, -1         # n--
+0014  FE011CE3   bne  x2, x0, loop       # lap khi n != 0  (re nhanh lui)
+0018  000021B7   lui  x3, 0x2            # x3 = 0x2000 (vung du lieu)
+001C  0011A023   sw   x1, 0(x3)          # Mem[0x2000] = 55
+0020  0021A223   sw   x2, 4(x3)          # Mem[0x2004] = 0
+0024  0001A203   lw   x4, 0(x3)          # x4 = 55
+0028  401202B3   sub  x5, x4, x1         # x5 = 0
+002C  00028463   beq  x5, x0, ok1        # nhay toi (re nhanh toi)
+0030  00100F93   addi x31, x0, 1         # KHONG duoc chay
+0034  06008063   ok1:    beq  x1, x0, fail       # khong nhay
+0038  FF900313   addi x6, x0, -7         # x6 = -7
+003C  001323B3   slt  x7, x6, x1         # -7 < 55  -> 1
+0040  FFF0A413   slti x8, x1, -1         # 55 < -1  -> 0
+0044  FFA32493   slti x9, x6, -6         # -7 < -6  -> 1
+0048  0060F533   and  x10, x1, x6        # 55 & -7
+004C  0060E5B3   or   x11, x1, x6
+0050  0060C633   xor  x12, x1, x6
+0054  00F0F693   andi x13, x1, 15        # 7
+0058  80006713   ori  x14, x0, -2048     # 0xFFFFF800 (ori cung mo rong dau)
+005C  C0000793   addi x15, x0, -1024     # bit 30 cua lenh = 1, phai la cong chu khong phai tru
+0060  0080086F   jal  x16, skip          # x16 = dia chi lenh ke tiep
+0064  00200F93   addi x31, x0, 2         # KHONG duoc chay
+0068  ABCDE8B7   skip:   lui  x17, 0xABCDE
+006C  12388893   addi x17, x17, 0x123    # x17 = 0xABCDE123
+0070  00008937   lui  x18, 0x8
+0074  F0090913   addi x18, x18, -256     # x18 = 0x7F00 (vung IO)
+0078  00892983   lw   x19, 8(x18)        # x19 = SW
+007C  01392223   sw   x19, 4(x18)        # LEDR = SW
+0080  00492A03   lw   x20, 4(x18)        # doc lai LEDR
+0084  0041AA83   lw   x21, 4(x3)         # x21 = Mem[0x2004] = 0
+0088  00192023   sw   x1, 0(x18)         # HEX = 55 -> hien 00000037
+008C  00092B03   lw   x22, 0(x18)        # doc lai HEX = 55
+0090  0000006F   end:    jal  x0, end            # dung tai day
+0094  00300F93   fail:   addi x31, x0, 3
+0098  FFDFF06F   jal  x0, fail

@@ -1,0 +1,7 @@
+DO AN RISC-V - CE118
+  RISCV_SingleCycle/  : ban don chu ky (CPI = 1), top mo phong riscv_sc
+  RISCV_MultiCycle/   : ban da chu ky, FSM 12 trang thai, top mo phong riscv_mc
+  ChuongTrinh/        : 3 chuong trinh (.asm cho RARS) + imem_c da sinh san cho tung ban
+  NapKit/             : 6 file .sof da build san cho kit DE2 (riscv_de2 / riscv_mc_de2)
+LUU Y NAP KIT: Chi nap file .sof trong thu muc NapKit/ (khong dung .sof trong output_files/
+vi do la ban build cua top mo phong). Moi thu muc co HUONG_DAN.txt. Lam ban don chu ky truoc.

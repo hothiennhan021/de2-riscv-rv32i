@@ -1,0 +1,31 @@
+# Quartus II build outputs
+db/
+incremental_db/
+output_files/
+simulation/
+greybox_tmp/
+hc_output/
+*.rpt
+*.summary
+*.smsg
+*.pin
+*.jdi
+*.qws
+*.done
+*.bak
+*.orig
+*.qdf
+*.cmp
+*.inc
+*.sip
+*.spd
+
+# ModelSim / Questa
+transcript
+vsim.wlf
+wlft*
+work/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

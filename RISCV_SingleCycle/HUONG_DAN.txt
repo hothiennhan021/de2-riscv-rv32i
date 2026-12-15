@@ -1,0 +1,75 @@
+RISC-V RV32I DON CHU KY - 16 LENH - SCHEMATIC QUARTUS II 13.0 (DE2)
+=====================================================================
+
+MO PROJECT
+  1. Giai nen vao D:\HK7\CT\TKLLS\Doan\DoAn_RISCV\ (duong dan KHONG dau, KHONG khoang trang).
+  2. Mo RISCV_SingleCycle.qpf.
+  3. Mo lan luot cac file .bdf theo thu tu duoi day, moi file chon
+     File > Create/Update > Create Symbol Files for Current File
+     (de Quartus ve lai symbol theo y no):
+        reg32, reg18, or2_32, or4_32, and32_en, mux2_32, mux4_32, add8, csel8,
+        add32, const4, dec5to32_en, dec4to16_en, rdport32, regfile32, dmem16,
+        alu_bit, alu32, immgen, controller, memio, hex7seg, imem_c, clkgen, riscv_sc
+  4. Ctrl+L de compile.
+
+MO PHONG (top = riscv_sc, da dat san)
+  Mo riscv_sc.vwf > Simulation > Run Functional Simulation.
+  CLK chu ky 100 ns, 80 chu ky. So voi file ket_qua_mong_doi.txt:
+  PC tung chu ky, RESULT, cuoi cung HEXV = 0x00000037 (55 = 1+2+...+10).
+  riscv_sc.vwf (80 chu ky = 8 us) CHI DU cho prog_test. Voi prog_fib / prog_sort
+  dung riscv_sc_long.vwf (1000 chu ky = 100 us, kich thich giong het riscv_sc.vwf):
+     prog_fib  : HEXV = 00002AC2 tu t ~ 10.75 us (~108 chu ky)
+     prog_sort : HEXV = 013579CF tu t ~ 55.75 us (~558 chu ky)
+
+MO PHONG TUNG KHOI (lam TRUOC khi chay ca CPU)
+  File tb_<khoi>.vwf cho: alu32, immgen, controller, add32, hex7seg, regfile32.
+  Cach chay: chuot phai <khoi>.bdf > Set as Top-Level Entity > Ctrl+K (hoac Ctrl+L)
+  > mo tb_<khoi>.vwf > Run Functional Simulation.
+  So ket qua voi tb_ket_qua_mong_doi.txt (moi dong co ghi chu lenh/truong hop dang thu).
+  Xong nho Set as Top-Level lai riscv_sc.
+
+TIN HIEU TRONG riscv_sc.vwf
+  PC, INSTR, RegWrite, ImmSrc, ALUSrc, MemWrite, ResultSrc, ALUControl, PCSrc, ZERO,
+  RD1, RD2, IMMEXT, SRCB, ALU_OUT, RDATA, RESULT, PCNEXT, HEXV, LEDRV.
+  Khi mot lenh sai: xem tin hieu dieu khien truoc (controller), roi IMMEXT (immgen),
+  roi RD1/RD2 (regfile), roi ALU_OUT (alu32), cuoi cung RESULT / PCNEXT.
+
+NAP KIT DE2
+  - Co san 3 file .sof da build san cho riscv_de2 trong thu muc ..\NapKit\:
+    sc_prog_test.sof, sc_prog_fib.sof, sc_prog_sort.sof (nap thang bang Tools > Programmer).
+  - Neu tu compile lai: chuot phai riscv_de2.bdf > Set as Top-Level Entity > Ctrl+L.
+    (Chan CLOCK_50, SW, KEY, HEX0..HEX7, LEDR da gan san trong .qsf.)
+  - Cach dung tren kit:
+    KEY[1] = reset (chay lai tu PC = 0).
+    SW[17] = 0: moi lan bam-tha KEY[0] la 1 chu ky (chay tung buoc).
+    SW[17] = 1: chay tu dong CLOCK_50/16 = 3,125 MHz.
+    Luu y thao tac: khi demo dem chinh xac chu ky, dat SW[17] = 0 va dat san SW[16..0] truoc,
+    sau do bam-tha KEY[1] (reset) de bat dau tu dung chu ky 0; tranh gat SW[17] giua chung
+    vi viec chuyen nguon clock co the sinh them 1 canh len CPUCLK.
+    HEX7..HEX0 hien 00000037 (prog_test) / 00002AC2 (prog_fib) / 013579CF (prog_sort).
+    Luu y prog_test: SW chi duoc doc 1 lan khi chuong trinh chay (muon LEDR cap nhat SW moi thi bam KEY[1]).
+
+KHOI CHUC NANG
+  riscv_sc     : CPU + bo nho (top mo phong)     riscv_de2 : top nap kit
+  controller   : Main Decoder + ALU Decoder + chon PC
+  immgen       : tao hang so I/S/B/J/U           alu32/alu_bit : ALU 32 bit, 6 phep
+  regfile32    : 32 thanh ghi, x0 = 0            rdport32  : cong doc
+  memio        : RAM 16 word (0x2000) + IO 0x7F00 HEX / 0x7F04 LEDR / 0x7F08 SW / 0x7F0C KEY
+  imem_c       : ROM lenh to hop ve bang cong (64 lenh), A[5..0] -> Q[31..0]
+  hex7seg      : giai ma LED 7 doan (tich cuc muc thap)
+  mux2, fa, dec2to4_en : lay tu Lab 4-5 cua ban
+
+DOI CHUONG TRINH
+  Thu muc ChuongTrinh/<ten>/SingleCycle co san imem_c.bdf cho prog_test, prog_fib, prog_sort:
+  chep de len imem_c.bdf + imem_c.bsf trong project > Ctrl+L. HEX: 00000037 / 00002AC2 / 013579CF.
+  Mo phong prog_fib / prog_sort: dung riscv_sc_long.vwf (xem MO PHONG).
+  imem_c.bdf chua san chuong trinh prog_test.asm (ma lenh xem prog_test.lst).
+  Doi chuong trinh khac: gui file .asm moi de sinh lai imem_c.bdf.
+
+DOI CHIEU RARS
+  RARS: Settings > Memory Configuration > "Compact, Text at Address 0", mo prog_test.asm.
+  Cac thanh ghi giong ket_qua_mong_doi.txt, TRU x19, x20 (RARS khong co cong tac SW).
+
+SUA TAY
+  Moi file .bdf sua binh thuong. Neu doi ten / them chan (pin) cua mot khoi, phai
+  Create Symbol File lai cho khoi do, roi o file cha chuot phai symbol > Update Symbol or Block.

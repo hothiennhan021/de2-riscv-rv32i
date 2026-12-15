@@ -1,0 +1,58 @@
+RISC-V RV32I DA CHU KY - 16 LENH - SCHEMATIC QUARTUS II 13.0 (DE2)
+==================================================================
+
+MO PROJECT
+  1. Mo RISCV_MultiCycle.qpf (thu muc KHONG dau, KHONG khoang trang).
+  2. Tao lai symbol theo thu tu (File > Create/Update > Create Symbol Files for Current File):
+       reg32, reg18, or2_32, or4_32, and32_en, mux2_32, mux4_32, add8, csel8, add32,
+       const4, const0, dec5to32_en, dec4to16_en, rdport32, regfile32, dmem16, alu_bit,
+       alu32, immgen,
+       hex7seg, imem_c, memsys_mc, mc_control, clkgen, riscv_mc
+  3. Ctrl+L.
+
+MO PHONG TUNG KHOI (lam truoc)
+  tb_mc_control.vwf : FSM 12 trang thai, chay qua du cac loai lenh (44 chu ky).
+  tb_alu32 / tb_immgen / tb_regfile32 / tb_add32 / tb_hex7seg : giong ban don chu ky.
+  Cach chay: Set as Top-Level khoi do > Ctrl+K > mo tb_<khoi>.vwf > Run Functional Simulation.
+  Ket qua mong doi: tb_ket_qua_mong_doi.txt. Xong nho Set as Top-Level lai riscv_mc.
+
+MO PHONG CA CPU (top riscv_mc, dat san)
+  riscv_mc.vwf: CLK 100 ns, 249 chu ky. Doi chieu ket_qua_mong_doi.txt
+  (moi lenh bat dau o chu ky nao, CPI tung lenh, thanh ghi cuoi).
+  STATE la one-hot: 001 = FETCH, 002 = DECODE, ... (bit k = trang thai k).
+  CYCLES va INSTRET la bo dem hieu nang: CPI = CYCLES / INSTRET.
+  riscv_mc.vwf (249 chu ky = 24.9 us) CHI DU cho prog_test. Voi prog_fib / prog_sort
+  dung riscv_mc_long.vwf (4000 chu ky = 400 us, kich thich giong het riscv_mc.vwf):
+     prog_fib  : HEXV = 00002AC2 tu t ~ 41.15 us  (~412 chu ky)
+     prog_sort : HEXV = 013579CF tu t ~ 222.45 us (~2225 chu ky)
+
+NAP KIT DE2 (top riscv_mc_de2)
+  - Co san 3 file .sof da build san cho riscv_mc_de2 trong thu muc ..\NapKit\:
+    mc_prog_test.sof, mc_prog_fib.sof, mc_prog_sort.sof (nap thang bang Tools > Programmer).
+  - Clock CPU do khoi clkgen tao ra, dong bo theo CLOCK_50: KEY[0] va SW[17] deu di qua
+    2 FF dong bo truoc khi dung (khong con mux clock / clock ripple).
+  - KEY[1] = reset.  SW[17] = 0: moi lan bam-tha KEY[0] la 1 chu ky (chay tung buoc).
+                     SW[17] = 1: chay tu dong CLOCK_50/16 = 3,125 MHz.
+    Luu y thao tac: khi demo dem chinh xac chu ky, dat SW[17] = 0 va dat san SW[16..0] truoc,
+    sau do bam-tha KEY[1] (reset) de bat dau tu dung chu ky 0; tranh gat SW[17] giua chung
+    vi chuyen nguon clock co the sinh them 1 canh len CPUCLK.
+  - Chon noi dung hien thi tren HEX7..HEX0 bang SW[14..13] (qua mux4_32):
+      00 = HEXV (mac dinh, ket qua chuong trinh ghi vao 0x7F00)
+      01 = PC   (thanh ghi PC; sau pha FETCH, PC da tang len lenh ke tiep)
+      10 = CYCLES  (so chu ky tuc thoi)
+      11 = INSTRET (so lenh da nap tuc thoi)
+    LUU Y: CYCLES va INSTRET chi doc dung o che do chay tung buoc (SW[17]=0), vi o che do
+    tu dong chuong trinh dung o vong lap end (jal x0, end) nen hai bo dem van tiep tuc tang.
+  - LEDG[0..7] = trang thai FSM 0..7, LEDG[8] = trang thai 8..11.
+  - LEDR = 0x7F04 (voi prog_test, SW chi duoc doc 1 lan khi chuong trinh chay; doi SW xong bam KEY[1] — nut KEY[1] da co mach dong bo nha reset 2-FF theo canh xuong CLOCK_50, an toan ca o che do tu dong).
+
+BAN DO BO NHO (mot bo nho chung cho lenh va du lieu)
+  0x0000-0x00FF ROM lenh (64 lenh)   0x2000-0x203F RAM 16 word
+  0x7F00 HEX (ghi/doc)  0x7F04 LEDR (ghi/doc)  0x7F08 SW (doc)  0x7F0C KEY (doc)
+  0x7F10 so chu ky (doc)  0x7F14 so lenh da chay (doc)
+
+DOI CHUONG TRINH
+  Thu muc ChuongTrinh/<ten>/MultiCycle co san imem_c.bdf cho prog_test, prog_fib, prog_sort.
+  Chep de len imem_c.bdf + imem_c.bsf trong project > Ctrl+L.
+  Ket qua HEX: prog_test 00000037, prog_fib 00002AC2, prog_sort 013579CF.
+  Mo phong prog_fib / prog_sort: dung riscv_mc_long.vwf (xem MO PHONG CA CPU).
